@@ -1,49 +1,3 @@
-<script setup>
-import { ref } from 'vue'
-import { register } from '@/api/frontend'
-import { ElMessage } from 'element-plus'
-import { useRouter } from 'vue-router'
-const router = useRouter()
-const formData = ref({
-  username: '',
-  email: '',
-  nickname: '',
-  phone: '',
-  password: '',
-  confirmPassword: '',
-  gender: 0,
-  userType: 1
-})
-const rules = ref({
-  username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
-  email: [{ required: true, message: '请输入邮箱', trigger: 'blur' }],
-  password: [{ required: true, message: '请输入密码', trigger: 'blur' }],
-  confirmPassword: [
-    { required: true, message: '请再次确认密码', trigger: 'blur' },
-    {
-      validator: (rule, value, callback) => {
-        if (value !== formData.value.password) {
-          callback(new Error('两次输入密码不一致'))
-        } else {
-          callback()
-        }
-      },
-      trigger: 'blur'
-    }
-  ]
-})
-const formRef = ref(null)
-const submitForm = async () => {
-  await formRef.value.validate()
-  const res = await register(formData.value)
-  if (res.data?.code === 'BUSINESS_ERROR') {
-    ElMessage.error(res.data.message || '注册失败')
-    return
-  }
-  ElMessage.success('注册成功')
-  router.push('/auth/login')
-}
-</script>
 <template>
   <div class="container">
     <div class="title">
@@ -107,6 +61,52 @@ const submitForm = async () => {
     </div>
   </div>
 </template>
+<script setup>
+import { ref } from 'vue'
+import { register } from '@/api/frontend'
+import { ElMessage } from 'element-plus'
+import { useRouter } from 'vue-router'
+const router = useRouter()
+const formData = ref({
+  username: '',
+  email: '',
+  nickname: '',
+  phone: '',
+  password: '',
+  confirmPassword: '',
+  gender: 0,
+  userType: 1
+})
+const rules = ref({
+  username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
+  email: [{ required: true, message: '请输入邮箱', trigger: 'blur' }],
+  password: [{ required: true, message: '请输入密码', trigger: 'blur' }],
+  confirmPassword: [
+    { required: true, message: '请再次确认密码', trigger: 'blur' },
+    {
+      validator: (rule, value, callback) => {
+        if (value !== formData.value.password) {
+          callback(new Error('两次输入密码不一致'))
+        } else {
+          callback()
+        }
+      },
+      trigger: 'blur'
+    }
+  ]
+})
+const formRef = ref(null)
+const submitForm = async () => {
+  await formRef.value.validate()
+  const res = await register(formData.value)
+  if (res.data?.code === 'BUSINESS_ERROR') {
+    ElMessage.error(res.data.message || '注册失败')
+    return
+  }
+  ElMessage.success('注册成功')
+  router.push('/auth/login')
+}
+</script>
 <style scoped lang="scss">
 .container {
   width: 384px;

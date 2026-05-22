@@ -1,9 +1,3 @@
-<script setup>
-import { useRouter } from 'vue-router'
-const router = useRouter()
-const robotImage = new URL('@/assets/images/robot-fill.png', import.meta.url)
-  .href
-</script>
 <template>
   <div class="home-container">
     <div class="content">
@@ -45,6 +39,12 @@ const robotImage = new URL('@/assets/images/robot-fill.png', import.meta.url)
     </div>
   </div>
 </template>
+<script setup>
+import { useRouter } from 'vue-router'
+const router = useRouter()
+const robotImage = new URL('@/assets/images/robot-fill.png', import.meta.url)
+  .href
+</script>
 <style scoped lang="scss">
 .home-container {
   background: linear-gradient(

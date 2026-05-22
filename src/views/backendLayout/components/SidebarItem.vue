@@ -1,24 +1,3 @@
-<script setup>
-import { useRouter } from 'vue-router'
-import { useAdminStore } from '@/stores/admin'
-import { computed } from 'vue'
-const adminStore = useAdminStore()
-const router = useRouter()
-
-const isCollapse = computed(() => adminStore.isCollapse)
-
-const iconUrl = new URL('@/assets/images/机器人.png', import.meta.url).href
-
-const selectMenu = (key) => {
-  router.push(`/back/${key.index}`)
-}
-const handleOpen = (key) => {
-  console.log(key)
-}
-const handleClose = (key) => {
-  console.log(key)
-}
-</script>
 <template>
   <el-aside :width="isCollapse ? '64px' : '264px'">
     <el-menu
@@ -47,6 +26,27 @@ const handleClose = (key) => {
     </el-menu>
   </el-aside>
 </template>
+<script setup>
+import { useRouter } from 'vue-router'
+import { useAdminStore } from '@/stores/admin'
+import { computed } from 'vue'
+const adminStore = useAdminStore()
+const router = useRouter()
+
+const isCollapse = computed(() => adminStore.isCollapse)
+
+const iconUrl = new URL('@/assets/images/机器人.png', import.meta.url).href
+
+const selectMenu = (key) => {
+  router.push(`/back/${key.index}`)
+}
+const handleOpen = (key) => {
+  console.log(key)
+}
+const handleClose = (key) => {
+  console.log(key)
+}
+</script>
 <style lang="scss" scoped>
 .menu-style {
   height: 100%;

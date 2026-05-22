@@ -1,31 +1,3 @@
-<script setup>
-import { getKnowledgeDetail } from '@/api/frontend'
-import { useRoute } from 'vue-router'
-import { ref, onMounted } from 'vue'
-import dayjs from 'dayjs'
-const iconBook = new URL('@/assets/images/book.png', import.meta.url).href
-const route = useRoute()
-// 文章详情
-const articleDetail = ref({})
-onMounted(async () => {
-  const res = await getKnowledgeDetail(route.params.id)
-  console.log(res)
-  articleDetail.value = res
-})
-// 格式化文章内容
-const formatContent = (content) => {
-  if (!content) return ''
-
-  // 基本的HTML清理和格式化
-  //换行-加粗-斜体
-  let formatted = content
-    .replace(/\n/g, '<br>')
-    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-    .replace(/\*(.*?)\*/g, '<em>$1</em>')
-
-  return formatted
-}
-</script>
 <template>
   <div class="articleDetail-container">
     <div class="header-section">
@@ -88,6 +60,34 @@ const formatContent = (content) => {
     </div>
   </div>
 </template>
+<script setup>
+import { getKnowledgeDetail } from '@/api/frontend'
+import { useRoute } from 'vue-router'
+import { ref, onMounted } from 'vue'
+import dayjs from 'dayjs'
+const iconBook = new URL('@/assets/images/book.png', import.meta.url).href
+const route = useRoute()
+// 文章详情
+const articleDetail = ref({})
+onMounted(async () => {
+  const res = await getKnowledgeDetail(route.params.id)
+  console.log(res)
+  articleDetail.value = res
+})
+// 格式化文章内容
+const formatContent = (content) => {
+  if (!content) return ''
+
+  // 基本的HTML清理和格式化
+  //换行-加粗-斜体
+  let formatted = content
+    .replace(/\n/g, '<br>')
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.*?)\*/g, '<em>$1</em>')
+
+  return formatted
+}
+</script>
 <style scoped lang="scss">
 .articleDetail-container {
   background: linear-gradient(135deg, #fafbfc 0%, #f7f9fc 50%, #f2f6fa 100%);

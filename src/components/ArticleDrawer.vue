@@ -1,3 +1,106 @@
+<template>
+  <el-drawer
+    v-model="isVisible"
+    :title="formData.id ? '编辑文章' : '添加文章'"
+    size="50%"
+  >
+    <el-form :model="formData" :rules="rules" ref="editorRef">
+      <el-form-item label="文章标题" prop="title">
+        <el-input
+          v-model="formData.title"
+          placeholder="请输入文章标题"
+          maxlength="200"
+          show-word-limit
+          clearable
+        ></el-input>
+      </el-form-item>
+      <el-form-item label="文章分类" prop="categoryId">
+        <el-select v-model="formData.categoryId" placeholder="请选择文章分类">
+          <el-option
+            v-for="item in categoryList"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          ></el-option>
+        </el-select>
+      </el-form-item>
+      <el-form-item label="文章摘要" prop="summary">
+        <el-input
+          v-model="formData.summary"
+          placeholder="请输入文章摘要"
+          type="textarea"
+          :rows="4"
+          maxlength="1000"
+          show-word-limit
+          clearable
+        ></el-input>
+      </el-form-item>
+      <el-form-item label="文章标签" prop="tags">
+        <el-select
+          v-model="formData.tagArray"
+          placeholder="请输入文章标签"
+          multiple
+          filterable
+          allow-create
+          style="width: 100%"
+        >
+          <el-option
+            v-for="tag in commonTags"
+            :key="tag"
+            :label="tag"
+            :value="tag"
+          ></el-option>
+        </el-select>
+      </el-form-item>
+      <el-form-item label="封面图片">
+        <div class="cover-upload">
+          <el-upload
+            class="avatar-uploader"
+            action="#"
+            :before-upload="beforeUpload"
+            :http-request="handleUploadRequest"
+            :show-file-list="false"
+          >
+            <div v-if="!imgURL" class="cover-placeholder">
+              <p>点击上传封面图片</p>
+            </div>
+            <img v-else :src="imgURL" class="cover-image" alt="" />
+          </el-upload>
+          <div v-if="imgURL" class="cover-remove">
+            <el-button size="small" type="danger" @click="handleRemove"
+              >删除封面图片</el-button
+            >
+          </div>
+        </div>
+      </el-form-item>
+      <el-form-item label="文章内容" prop="content">
+        <div class="editor">
+          <QuillEditor
+            v-model:content="formData.content"
+            placeholder="请输入文章内容"
+            theme="snow"
+            contentType="html"
+          ></QuillEditor>
+        </div>
+      </el-form-item>
+    </el-form>
+    <div v-if="btnPreview">
+      <div class="preview-content">
+        <h3>内容预览</h3>
+        <div v-html="formData.content"></div>
+      </div>
+    </div>
+    <template #footer>
+      <el-button type="primary" @click="btnPreview = !btnPreview">{{
+        btnPreview ? '关闭预览' : '预览效果'
+      }}</el-button>
+      <el-button type="primary" @click="handleCancel">取消</el-button>
+      <el-button type="primary" :loading="loading" @click="handleSubmit"
+        >提交</el-button
+      >
+    </template>
+  </el-drawer>
+</template>
 <script setup>
 import { ref } from 'vue'
 import { ElMessage } from 'element-plus'
@@ -152,109 +255,6 @@ const rules = ref({
   ]
 })
 </script>
-<template>
-  <el-drawer
-    v-model="isVisible"
-    :title="formData.id ? '编辑文章' : '添加文章'"
-    size="50%"
-  >
-    <el-form :model="formData" :rules="rules" ref="editorRef">
-      <el-form-item label="文章标题" prop="title">
-        <el-input
-          v-model="formData.title"
-          placeholder="请输入文章标题"
-          maxlength="200"
-          show-word-limit
-          clearable
-        ></el-input>
-      </el-form-item>
-      <el-form-item label="文章分类" prop="categoryId">
-        <el-select v-model="formData.categoryId" placeholder="请选择文章分类">
-          <el-option
-            v-for="item in categoryList"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
-          ></el-option>
-        </el-select>
-      </el-form-item>
-      <el-form-item label="文章摘要" prop="summary">
-        <el-input
-          v-model="formData.summary"
-          placeholder="请输入文章摘要"
-          type="textarea"
-          :rows="4"
-          maxlength="1000"
-          show-word-limit
-          clearable
-        ></el-input>
-      </el-form-item>
-      <el-form-item label="文章标签" prop="tags">
-        <el-select
-          v-model="formData.tagArray"
-          placeholder="请输入文章标签"
-          multiple
-          filterable
-          allow-create
-          style="width: 100%"
-        >
-          <el-option
-            v-for="tag in commonTags"
-            :key="tag"
-            :label="tag"
-            :value="tag"
-          ></el-option>
-        </el-select>
-      </el-form-item>
-      <el-form-item label="封面图片">
-        <div class="cover-upload">
-          <el-upload
-            class="avatar-uploader"
-            action="#"
-            :before-upload="beforeUpload"
-            :http-request="handleUploadRequest"
-            :show-file-list="false"
-          >
-            <div v-if="!imgURL" class="cover-placeholder">
-              <p>点击上传封面图片</p>
-            </div>
-            <img v-else :src="imgURL" class="cover-image" alt="" />
-          </el-upload>
-          <div v-if="imgURL" class="cover-remove">
-            <el-button size="small" type="danger" @click="handleRemove"
-              >删除封面图片</el-button
-            >
-          </div>
-        </div>
-      </el-form-item>
-      <el-form-item label="文章内容" prop="content">
-        <div class="editor">
-          <QuillEditor
-            v-model:content="formData.content"
-            placeholder="请输入文章内容"
-            theme="snow"
-            contentType="html"
-          ></QuillEditor>
-        </div>
-      </el-form-item>
-    </el-form>
-    <div v-if="btnPreview">
-      <div class="preview-content">
-        <h3>内容预览</h3>
-        <div v-html="formData.content"></div>
-      </div>
-    </div>
-    <template #footer>
-      <el-button type="primary" @click="btnPreview = !btnPreview">{{
-        btnPreview ? '关闭预览' : '预览效果'
-      }}</el-button>
-      <el-button type="primary" @click="handleCancel">取消</el-button>
-      <el-button type="primary" :loading="loading" @click="handleSubmit"
-        >提交</el-button
-      >
-    </template>
-  </el-drawer>
-</template>
 <style scoped lang="scss">
 .editor {
   width: 100%;

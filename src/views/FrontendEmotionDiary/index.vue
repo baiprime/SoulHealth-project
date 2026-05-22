@@ -1,96 +1,3 @@
-<script setup>
-import dayjs from 'dayjs'
-import { ref } from 'vue'
-import { ElMessage } from 'element-plus'
-import { submitEmotionDiary } from '@/api/frontend'
-const iconLike = new URL('@/assets/images/like.png', import.meta.url).href
-
-const diaryData = ref({
-  diaryDate: dayjs().format('YYYY-MM-DD'),
-  moodScore: null,
-  dominantEmotion: '',
-  emotionTriggers: '',
-  diaryContent: '',
-  sleepQuality: null,
-  stressLevel: null
-})
-// 情绪状态
-const emotionStatus = [
-  '绝望崩溃',
-  '消沉抑郁',
-  '焦虑烦躁',
-  '低落不悦',
-  '平静淡然',
-  '轻松惬意',
-  '愉悦舒心',
-  '欢欣满足',
-  '兴奋欣喜',
-  '极致幸福'
-]
-//主要情绪
-const dominantEmotion = [
-  {
-    name: '开心',
-    url: new URL('@/assets/images/开心.png', import.meta.url).href
-  },
-  {
-    name: '平静',
-    url: new URL('@/assets/images/平静.png', import.meta.url).href
-  },
-  {
-    name: '焦虑',
-    url: new URL('@/assets/images/焦虑.png', import.meta.url).href
-  },
-  {
-    name: '悲伤',
-    url: new URL('@/assets/images/悲伤.png', import.meta.url).href
-  },
-  {
-    name: '兴奋',
-    url: new URL('@/assets/images/兴奋.png', import.meta.url).href
-  },
-  {
-    name: '疲惫',
-    url: new URL('@/assets/images/疲惫.png', import.meta.url).href
-  },
-  {
-    name: '惊讶',
-    url: new URL('@/assets/images/惊讶.png', import.meta.url).href
-  },
-  {
-    name: '困惑',
-    url: new URL('@/assets/images/困惑.png', import.meta.url).href
-  }
-]
-// 选择主要情绪
-const selectEmotion = (emotion) => {
-  diaryData.value.dominantEmotion = emotion
-}
-// 重置日记数据
-const resetDiary = () => {
-  diaryData.value = {
-    diaryDate: dayjs().format('YYYY-MM-DD'),
-    moodScore: 0,
-    dominantEmotion: '',
-    emotionTriggers: '',
-    diaryContent: '',
-    sleepQuality: null,
-    stressLevel: null
-  }
-}
-// 提交日记
-const submitDiary = async () => {
-  // 这里可以添加提交日记的逻辑
-  console.log('提交日记:', diaryData.value)
-  if (!diaryData.value.moodScore) {
-    ElMessage.error('请选择情绪状态')
-    return
-  }
-  await submitEmotionDiary(diaryData.value)
-  ElMessage.success('提交成功')
-  resetDiary()
-}
-</script>
 <template>
   <div class="emotionDiary-container">
     <div class="header-section">
@@ -207,6 +114,99 @@ const submitDiary = async () => {
     </div>
   </div>
 </template>
+<script setup>
+import dayjs from 'dayjs'
+import { ref } from 'vue'
+import { ElMessage } from 'element-plus'
+import { submitEmotionDiary } from '@/api/frontend'
+const iconLike = new URL('@/assets/images/like.png', import.meta.url).href
+
+const diaryData = ref({
+  diaryDate: dayjs().format('YYYY-MM-DD'),
+  moodScore: null,
+  dominantEmotion: '',
+  emotionTriggers: '',
+  diaryContent: '',
+  sleepQuality: null,
+  stressLevel: null
+})
+// 情绪状态
+const emotionStatus = [
+  '绝望崩溃',
+  '消沉抑郁',
+  '焦虑烦躁',
+  '低落不悦',
+  '平静淡然',
+  '轻松惬意',
+  '愉悦舒心',
+  '欢欣满足',
+  '兴奋欣喜',
+  '极致幸福'
+]
+//主要情绪
+const dominantEmotion = [
+  {
+    name: '开心',
+    url: new URL('@/assets/images/开心.png', import.meta.url).href
+  },
+  {
+    name: '平静',
+    url: new URL('@/assets/images/平静.png', import.meta.url).href
+  },
+  {
+    name: '焦虑',
+    url: new URL('@/assets/images/焦虑.png', import.meta.url).href
+  },
+  {
+    name: '悲伤',
+    url: new URL('@/assets/images/悲伤.png', import.meta.url).href
+  },
+  {
+    name: '兴奋',
+    url: new URL('@/assets/images/兴奋.png', import.meta.url).href
+  },
+  {
+    name: '疲惫',
+    url: new URL('@/assets/images/疲惫.png', import.meta.url).href
+  },
+  {
+    name: '惊讶',
+    url: new URL('@/assets/images/惊讶.png', import.meta.url).href
+  },
+  {
+    name: '困惑',
+    url: new URL('@/assets/images/困惑.png', import.meta.url).href
+  }
+]
+// 选择主要情绪
+const selectEmotion = (emotion) => {
+  diaryData.value.dominantEmotion = emotion
+}
+// 重置日记数据
+const resetDiary = () => {
+  diaryData.value = {
+    diaryDate: dayjs().format('YYYY-MM-DD'),
+    moodScore: 0,
+    dominantEmotion: '',
+    emotionTriggers: '',
+    diaryContent: '',
+    sleepQuality: null,
+    stressLevel: null
+  }
+}
+// 提交日记
+const submitDiary = async () => {
+  // 这里可以添加提交日记的逻辑
+  console.log('提交日记:', diaryData.value)
+  if (!diaryData.value.moodScore) {
+    ElMessage.error('请选择情绪状态')
+    return
+  }
+  await submitEmotionDiary(diaryData.value)
+  ElMessage.success('提交成功')
+  resetDiary()
+}
+</script>
 <style scoped lang="scss">
 .emotionDiary-container {
   background: linear-gradient(135deg, #fafbfc 0%, #f7f9fc 50%, #f2f6fa 100%);

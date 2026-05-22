@@ -1,46 +1,3 @@
-<script setup>
-import { ref } from 'vue'
-import { login } from '@/api/admin'
-import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
-import { useAdminStore } from '@/stores/admin'
-const adminStore = useAdminStore()
-
-const router = useRouter()
-const formRef = ref()
-const formData = ref({
-  username: '',
-  password: ''
-})
-const rules = ref({
-  username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
-  password: [{ required: true, message: '请输入密码', trigger: 'blur' }]
-})
-const loading = ref(false)
-const handleLogin = async () => {
-  if (!formRef.value) return
-  await formRef.value.validate()
-  loading.value = true
-  const { token, userInfo } = await login(formData.value)
-
-  if (!token) {
-    loading.value = false
-    ElMessage.error('登录失败')
-    return
-  }
-  loading.value = false
-  ElMessage.success('登录成功')
-  /*  localStorage.setItem('token', token)
-  localStorage.setItem('userInfo', JSON.stringify(userInfo)) */
-  adminStore.setToken(token)
-  adminStore.setUserInfo(userInfo)
-  if (userInfo.userType === 2) {
-    router.push('/back/dashboard')
-  } else {
-    router.push('/')
-  }
-}
-</script>
 <template>
   <div class="container">
     <div class="title">
@@ -89,6 +46,49 @@ const handleLogin = async () => {
     </div>
   </div>
 </template>
+<script setup>
+import { ref } from 'vue'
+import { login } from '@/api/admin'
+import { useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
+import { useAdminStore } from '@/stores/admin'
+const adminStore = useAdminStore()
+
+const router = useRouter()
+const formRef = ref()
+const formData = ref({
+  username: '',
+  password: ''
+})
+const rules = ref({
+  username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
+  password: [{ required: true, message: '请输入密码', trigger: 'blur' }]
+})
+const loading = ref(false)
+const handleLogin = async () => {
+  if (!formRef.value) return
+  await formRef.value.validate()
+  loading.value = true
+  const { token, userInfo } = await login(formData.value)
+
+  if (!token) {
+    loading.value = false
+    ElMessage.error('登录失败')
+    return
+  }
+  loading.value = false
+  ElMessage.success('登录成功')
+  /*  localStorage.setItem('token', token)
+  localStorage.setItem('userInfo', JSON.stringify(userInfo)) */
+  adminStore.setToken(token)
+  adminStore.setUserInfo(userInfo)
+  if (userInfo.userType === 2) {
+    router.push('/back/dashboard')
+  } else {
+    router.push('/')
+  }
+}
+</script>
 <style lang="scss" scoped>
 .container {
   width: 384px;

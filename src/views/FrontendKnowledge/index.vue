@@ -1,49 +1,3 @@
-<script setup>
-import { getKnowledgeList } from '@/api/frontend'
-import { onMounted, ref } from 'vue'
-import { fileUploadBaseUrl } from '@/config'
-import dayjs from 'dayjs'
-import { useRouter } from 'vue-router'
-const router = useRouter()
-const iconBook = new URL('@/assets/images/book.png', import.meta.url).href
-
-const knowledgeList = ref([])
-onMounted(async () => {
-  const params = {
-    sortField: 'readCount',
-    sortDirection: 'desc',
-    currentPage: 1,
-    size: 10
-  }
-  const res = await getKnowledgeList(params)
-  // console.log(res)
-  knowledgeList.value = res.records
-  getPageList()
-})
-// 分页
-const pagination = ref({
-  currentPage: 1,
-  size: 10,
-  total: 0
-})
-// 文章列表
-const articleList = ref([])
-const getPageList = async () => {
-  const params = {
-    sortField: 'publishedAt',
-    sortDirection: 'desc',
-    ...pagination.value
-  }
-  const res = await getKnowledgeList(params)
-  // console.log(res)
-  articleList.value = res.records
-  pagination.value.total = res.total
-}
-// 点击跳转详情页
-const handleClick = (item) => {
-  router.push(`/knowledge/article/${item.id}`)
-}
-</script>
 <template>
   <div class="knowledge-container">
     <div class="header-section">
@@ -127,6 +81,52 @@ const handleClick = (item) => {
     </div>
   </div>
 </template>
+<script setup>
+import { getKnowledgeList } from '@/api/frontend'
+import { onMounted, ref } from 'vue'
+import { fileUploadBaseUrl } from '@/config'
+import dayjs from 'dayjs'
+import { useRouter } from 'vue-router'
+const router = useRouter()
+const iconBook = new URL('@/assets/images/book.png', import.meta.url).href
+
+const knowledgeList = ref([])
+onMounted(async () => {
+  const params = {
+    sortField: 'readCount',
+    sortDirection: 'desc',
+    currentPage: 1,
+    size: 10
+  }
+  const res = await getKnowledgeList(params)
+  // console.log(res)
+  knowledgeList.value = res.records
+  getPageList()
+})
+// 分页
+const pagination = ref({
+  currentPage: 1,
+  size: 10,
+  total: 0
+})
+// 文章列表
+const articleList = ref([])
+const getPageList = async () => {
+  const params = {
+    sortField: 'publishedAt',
+    sortDirection: 'desc',
+    ...pagination.value
+  }
+  const res = await getKnowledgeList(params)
+  // console.log(res)
+  articleList.value = res.records
+  pagination.value.total = res.total
+}
+// 点击跳转详情页
+const handleClick = (item) => {
+  router.push(`/knowledge/article/${item.id}`)
+}
+</script>
 <style scoped lang="scss">
 .knowledge-container {
   background: linear-gradient(135deg, #fafbfc 0%, #f7f9fc 50%, #f2f6fa 100%);

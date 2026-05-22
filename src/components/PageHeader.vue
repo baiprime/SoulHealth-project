@@ -1,12 +1,3 @@
-<script setup>
-defineProps({
-  title: {
-    type: String,
-    default: ''
-  }
-})
-</script>
-
 <template>
   <div class="page-header">
     <p class="page-title">{{ title }}</p>
@@ -15,6 +6,15 @@ defineProps({
     </div>
   </div>
 </template>
+
+<script setup>
+defineProps({
+  title: {
+    type: String,
+    default: ''
+  }
+})
+</script>
 
 <style lang="scss" scoped>
 .page-header {

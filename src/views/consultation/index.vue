@@ -1,48 +1,3 @@
-<script setup>
-import {
-  getConsultationRecordList,
-  getConsultationRecordDetail
-} from '@/api/admin'
-import { ref, onMounted } from 'vue'
-
-const tableData = ref()
-const pagination = ref({
-  currentPage: 1,
-  size: 10,
-  total: 0
-})
-//获取咨询记录列表
-const getTableData = async () => {
-  const res = await getConsultationRecordList(pagination.value)
-  tableData.value = res.records
-  pagination.value.total = res.total
-}
-onMounted(() => {
-  getTableData()
-})
-
-//分页处理
-const handleChange = (page) => {
-  pagination.value.currentPage = page
-  getTableData()
-}
-//详情弹窗
-const dialogVisible = ref(false)
-//获取咨询记录详情
-const consultationRecordDetail = ref()
-const messageDetail = ref([])
-const loading = ref(false)
-const handleDetailClick = async (row) => {
-  dialogVisible.value = true
-  consultationRecordDetail.value = row
-  loading.value = true
-  const res = await getConsultationRecordDetail(row.id)
-  console.log(res)
-  messageDetail.value = res
-
-  loading.value = false
-}
-</script>
 <template>
   <div>
     <PageHeader title="咨询记录"></PageHeader>
@@ -134,6 +89,51 @@ const handleDetailClick = async (row) => {
     </el-dialog>
   </div>
 </template>
+<script setup>
+import {
+  getConsultationRecordList,
+  getConsultationRecordDetail
+} from '@/api/admin'
+import { ref, onMounted } from 'vue'
+
+const tableData = ref()
+const pagination = ref({
+  currentPage: 1,
+  size: 10,
+  total: 0
+})
+//获取咨询记录列表
+const getTableData = async () => {
+  const res = await getConsultationRecordList(pagination.value)
+  tableData.value = res.records
+  pagination.value.total = res.total
+}
+onMounted(() => {
+  getTableData()
+})
+
+//分页处理
+const handleChange = (page) => {
+  pagination.value.currentPage = page
+  getTableData()
+}
+//详情弹窗
+const dialogVisible = ref(false)
+//获取咨询记录详情
+const consultationRecordDetail = ref()
+const messageDetail = ref([])
+const loading = ref(false)
+const handleDetailClick = async (row) => {
+  dialogVisible.value = true
+  consultationRecordDetail.value = row
+  loading.value = true
+  const res = await getConsultationRecordDetail(row.id)
+  console.log(res)
+  messageDetail.value = res
+
+  loading.value = false
+}
+</script>
 <style scoped lang="scss">
 .session-title {
   font-weight: 500;

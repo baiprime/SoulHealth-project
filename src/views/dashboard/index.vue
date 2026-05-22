@@ -1,3 +1,142 @@
+<template>
+  <div class="dashboard-container">
+    <el-row v-if="aiData.systemOverview" :gutter="20">
+      <el-col :span="6">
+        <el-card>
+          <div class="card-content">
+            <div class="avatar users">
+              <el-image
+                style="width: 40px; height: 40px"
+                :src="iconUrl1"
+                alt="用户"
+              />
+            </div>
+            <div class="info">
+              <p class="title">用户总数</p>
+              <p class="number">{{ aiData.systemOverview.totalUsers }}</p>
+              <p class="subtitle-title">
+                活跃用户：{{ aiData.systemOverview.activeUsers }}
+              </p>
+            </div>
+          </div>
+        </el-card>
+      </el-col>
+      <el-col :span="6">
+        <el-card>
+          <div class="card-content">
+            <div class="avatar like">
+              <el-image
+                style="width: 40px; height: 40px"
+                :src="iconUrl2"
+                alt="点赞"
+              />
+            </div>
+            <div class="info">
+              <p class="title">情绪日志</p>
+              <p class="number">{{ aiData.systemOverview.totalDiaries }}</p>
+              <p class="subtitle-title">
+                今日新增：{{ aiData.systemOverview.todayNewDiaries }}
+              </p>
+            </div>
+          </div>
+        </el-card>
+      </el-col>
+      <el-col :span="6">
+        <el-card>
+          <div class="card-content">
+            <div class="avatar comments">
+              <el-image
+                style="width: 40px; height: 40px"
+                :src="iconUrl3"
+                alt="评论"
+              />
+            </div>
+            <div class="info">
+              <p class="title">咨询会话</p>
+              <p class="number">{{ aiData.systemOverview.totalSessions }}</p>
+              <p class="subtitle-title">
+                今日新增：{{ aiData.systemOverview.todayNewSessions }}
+              </p>
+            </div>
+          </div>
+        </el-card>
+      </el-col>
+      <el-col :span="6">
+        <el-card>
+          <div class="card-content">
+            <div class="avatar smile">
+              <el-image
+                style="width: 40px; height: 40px"
+                :src="iconUrl4"
+                alt="平均情绪"
+              />
+            </div>
+            <div class="info">
+              <p class="title">平均情绪</p>
+              <p class="number">{{ aiData.systemOverview.avgMoodScore }}/10</p>
+              <p class="subtitle-title">情绪健康指数</p>
+            </div>
+          </div>
+        </el-card>
+      </el-col>
+    </el-row>
+    <el-row style="margin-top: 20px" :gutter="20">
+      <el-col :span="12">
+        <el-card style="width: 100%">
+          <template #header>
+            <div class="card-header">情绪趋势分析</div>
+          </template>
+          <div class="chart-content">
+            <div ref="emotionChartRef" style="width: 100%; height: 300px"></div>
+          </div>
+        </el-card>
+      </el-col>
+      <el-col :span="12">
+        <el-card style="width: 100%">
+          <template #header>
+            <div class="card-header">咨询会话统计</div>
+          </template>
+          <div class="chart-content">
+            <div class="consultation-stats" v-if="aiData.consultationStats">
+              <div class="stat-item">
+                <div class="stat-label">总会话数</div>
+                <div class="stat-value">
+                  {{ aiData.consultationStats.totalSessions }}
+                </div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-label">平均时长</div>
+                <div class="stat-value">
+                  {{ aiData.consultationStats.avgDurationMinutes }}
+                </div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-label">活跃用户</div>
+                <div class="stat-value">
+                  {{ aiData.systemOverview.activeUsers }}
+                </div>
+              </div>
+            </div>
+            <div
+              ref="consulationChartRef"
+              style="width: 100%; height: 260px"
+            ></div>
+          </div>
+        </el-card>
+      </el-col>
+    </el-row>
+    <el-row style="margin-top: 20px">
+      <el-card style="width: 100%">
+        <template #header>
+          <div class="card-header">用户活跃度趋势</div>
+        </template>
+        <div class="chart-content">
+          <div ref="activityChartRef" style="width: 100%; height: 300px"></div>
+        </div>
+      </el-card>
+    </el-row>
+  </div>
+</template>
 <script setup>
 import { ref, onMounted } from 'vue'
 import { getEmotionDataAnalysis } from '@/api/admin'
@@ -401,145 +540,6 @@ const initActivityChart = () => {
   activityChart.setOption(option)
 }
 </script>
-<template>
-  <div class="dashboard-container">
-    <el-row v-if="aiData.systemOverview" :gutter="20">
-      <el-col :span="6">
-        <el-card>
-          <div class="card-content">
-            <div class="avatar users">
-              <el-image
-                style="width: 40px; height: 40px"
-                :src="iconUrl1"
-                alt="用户"
-              />
-            </div>
-            <div class="info">
-              <p class="title">用户总数</p>
-              <p class="number">{{ aiData.systemOverview.totalUsers }}</p>
-              <p class="subtitle-title">
-                活跃用户：{{ aiData.systemOverview.activeUsers }}
-              </p>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card>
-          <div class="card-content">
-            <div class="avatar like">
-              <el-image
-                style="width: 40px; height: 40px"
-                :src="iconUrl2"
-                alt="点赞"
-              />
-            </div>
-            <div class="info">
-              <p class="title">情绪日志</p>
-              <p class="number">{{ aiData.systemOverview.totalDiaries }}</p>
-              <p class="subtitle-title">
-                今日新增：{{ aiData.systemOverview.todayNewDiaries }}
-              </p>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card>
-          <div class="card-content">
-            <div class="avatar comments">
-              <el-image
-                style="width: 40px; height: 40px"
-                :src="iconUrl3"
-                alt="评论"
-              />
-            </div>
-            <div class="info">
-              <p class="title">咨询会话</p>
-              <p class="number">{{ aiData.systemOverview.totalSessions }}</p>
-              <p class="subtitle-title">
-                今日新增：{{ aiData.systemOverview.todayNewSessions }}
-              </p>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card>
-          <div class="card-content">
-            <div class="avatar smile">
-              <el-image
-                style="width: 40px; height: 40px"
-                :src="iconUrl4"
-                alt="平均情绪"
-              />
-            </div>
-            <div class="info">
-              <p class="title">平均情绪</p>
-              <p class="number">{{ aiData.systemOverview.avgMoodScore }}/10</p>
-              <p class="subtitle-title">情绪健康指数</p>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-    </el-row>
-    <el-row style="margin-top: 20px" :gutter="20">
-      <el-col :span="12">
-        <el-card style="width: 100%">
-          <template #header>
-            <div class="card-header">情绪趋势分析</div>
-          </template>
-          <div class="chart-content">
-            <div ref="emotionChartRef" style="width: 100%; height: 300px"></div>
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :span="12">
-        <el-card style="width: 100%">
-          <template #header>
-            <div class="card-header">咨询会话统计</div>
-          </template>
-          <div class="chart-content">
-            <div class="consultation-stats" v-if="aiData.consultationStats">
-              <div class="stat-item">
-                <div class="stat-label">总会话数</div>
-                <div class="stat-value">
-                  {{ aiData.consultationStats.totalSessions }}
-                </div>
-              </div>
-              <div class="stat-item">
-                <div class="stat-label">平均时长</div>
-                <div class="stat-value">
-                  {{ aiData.consultationStats.avgDurationMinutes }}
-                </div>
-              </div>
-              <div class="stat-item">
-                <div class="stat-label">活跃用户</div>
-                <div class="stat-value">
-                  {{ aiData.systemOverview.activeUsers }}
-                </div>
-              </div>
-            </div>
-            <div
-              ref="consulationChartRef"
-              style="width: 100%; height: 260px"
-            ></div>
-          </div>
-        </el-card>
-      </el-col>
-    </el-row>
-    <el-row style="margin-top: 20px">
-      <el-card style="width: 100%">
-        <template #header>
-          <div class="card-header">用户活跃度趋势</div>
-        </template>
-        <div class="chart-content">
-          <div ref="activityChartRef" style="width: 100%; height: 300px"></div>
-        </div>
-      </el-card>
-    </el-row>
-  </div>
-</template>
 <style scoped lang="scss">
 .dashboard-container {
   .card-content {

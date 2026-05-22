@@ -1,7 +1,3 @@
-<script setup>
-const robotImage = new URL('@/assets/images/robot-fill.png', import.meta.url)
-  .href
-</script>
 <template>
   <div class="auth-layout">
     <div class="left-section">
@@ -24,6 +20,10 @@ const robotImage = new URL('@/assets/images/robot-fill.png', import.meta.url)
     </div>
   </div>
 </template>
+<script setup>
+const robotImage = new URL('@/assets/images/robot-fill.png', import.meta.url)
+  .href
+</script>
 <style lang="scss" scoped>
 .auth-layout {
   display: flex;

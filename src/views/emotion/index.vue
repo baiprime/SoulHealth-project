@@ -1,127 +1,3 @@
-<script setup>
-import { ref, onMounted } from 'vue'
-import { getEmotionList, deleteEmotionRecord } from '@/api/admin'
-import { ElMessageBox } from 'element-plus'
-const formItem = ref([
-  {
-    comp: 'input',
-    prop: 'userId',
-    label: '用户ID',
-    placeholder: '请输入用户ID'
-  },
-  {
-    comp: 'select',
-    prop: 'moodScoreRange',
-    label: '情绪评分',
-    placeholder: '请选择情绪评分范围',
-    options: [
-      { value: '1-3', label: '低分（1-3）' },
-      { value: '4-6', label: '中分（4-6）' },
-      { value: '7-9', label: '高分（7-9）' }
-    ]
-  }
-])
-//列表
-const tableData = ref([])
-//分页
-const pagination = ref({
-  currentPage: 1,
-  size: 10,
-  total: 0
-})
-const handleSearch = async (formData) => {
-  const params = {
-    ...formData,
-    ...pagination
-  }
-  const res = await getEmotionList(params)
-  console.log(res)
-  tableData.value = res.records
-  pagination.value.total = res.total
-}
-onMounted(() => {
-  handleSearch()
-})
-
-//详情弹窗
-const dialogVisible = ref(false)
-const currentRowDetail = ref({})
-const aiData = ref({})
-const handleDetail = (row) => {
-  dialogVisible.value = true
-  console.log(row)
-  currentRowDetail.value = row
-  if (row.aiEmotionAnalysis) {
-    aiData.value = JSON.parse(row.aiEmotionAnalysis)
-  }
-}
-const handleDelete = async (row) => {
-  ElMessageBox.confirm('确认删除该条记录吗？', '删除确认', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning'
-  })
-    .then(async () => {
-      await deleteEmotionRecord(row.id)
-      handleSearch()
-    })
-    .catch(() => {})
-}
-//情绪标签
-const getEmotionTagType = (emotion) => {
-  const emotionTypes = {
-    快乐: 'success',
-    平静: 'info',
-    兴奋: 'warning',
-    愤怒: 'danger',
-    悲伤: 'info',
-    焦虑: 'warning'
-  }
-  return emotionTypes[emotion] || 'info'
-}
-
-const getAiEmotionTagType = (emotion) => {
-  const emotionTagMap = {
-    快乐: 'success',
-    平静: 'success',
-    兴奋: 'warning',
-    满足: 'success',
-    愤怒: 'danger',
-    悲伤: 'info',
-    焦虑: 'warning',
-    恐惧: 'danger',
-    沮丧: 'info',
-    压力: 'warning'
-  }
-  return emotionTagMap[emotion] || 'info'
-}
-const getEmotionScoreColor = (score) => {
-  if (score >= 80) return '#f56c6c'
-  if (score >= 60) return '#e6a23c'
-  if (score >= 40) return '#909399'
-  return '#67c23a'
-}
-
-const getRiskLevelTagType = (riskLevel) => {
-  const riskTagMap = {
-    0: 'success',
-    1: 'info',
-    2: 'warning',
-    3: 'danger'
-  }
-  return riskTagMap[riskLevel] || 'info'
-}
-
-const getRiskLevelText = (riskLevel) => {
-  const riskTextMap = {
-    0: '正常',
-    1: '关注',
-    2: '预警',
-    3: '危机'
-  }
-  return riskTextMap[riskLevel] || '未知风险等级'
-}
-</script>
 <template>
   <div>
     <PageHeader title="情感分析"></PageHeader>
@@ -302,6 +178,132 @@ const getRiskLevelText = (riskLevel) => {
     </el-dialog>
   </div>
 </template>
+
+<script setup>
+import { ref, onMounted } from 'vue'
+import { getEmotionList, deleteEmotionRecord } from '@/api/admin'
+import { ElMessageBox } from 'element-plus'
+const formItem = ref([
+  {
+    comp: 'input',
+    prop: 'userId',
+    label: '用户ID',
+    placeholder: '请输入用户ID'
+  },
+  {
+    comp: 'select',
+    prop: 'moodScoreRange',
+    label: '情绪评分',
+    placeholder: '请选择情绪评分范围',
+    options: [
+      { value: '1-3', label: '低分（1-3）' },
+      { value: '4-6', label: '中分（4-6）' },
+      { value: '7-9', label: '高分（7-9）' }
+    ]
+  }
+])
+//列表
+const tableData = ref([])
+//分页
+const pagination = ref({
+  currentPage: 1,
+  size: 10,
+  total: 0
+})
+const handleSearch = async (formData) => {
+  const params = {
+    ...formData,
+    ...pagination
+  }
+  const res = await getEmotionList(params)
+  console.log(res)
+  tableData.value = res.records
+  pagination.value.total = res.total
+}
+onMounted(() => {
+  handleSearch()
+})
+
+//详情弹窗
+const dialogVisible = ref(false)
+const currentRowDetail = ref({})
+const aiData = ref({})
+const handleDetail = (row) => {
+  dialogVisible.value = true
+  console.log(row)
+  currentRowDetail.value = row
+  if (row.aiEmotionAnalysis) {
+    aiData.value = JSON.parse(row.aiEmotionAnalysis)
+  }
+}
+const handleDelete = async (row) => {
+  ElMessageBox.confirm('确认删除该条记录吗？', '删除确认', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning'
+  })
+    .then(async () => {
+      await deleteEmotionRecord(row.id)
+      handleSearch()
+    })
+    .catch(() => {})
+}
+//情绪标签
+const getEmotionTagType = (emotion) => {
+  const emotionTypes = {
+    快乐: 'success',
+    平静: 'info',
+    兴奋: 'warning',
+    愤怒: 'danger',
+    悲伤: 'info',
+    焦虑: 'warning'
+  }
+  return emotionTypes[emotion] || 'info'
+}
+
+const getAiEmotionTagType = (emotion) => {
+  const emotionTagMap = {
+    快乐: 'success',
+    平静: 'success',
+    兴奋: 'warning',
+    满足: 'success',
+    愤怒: 'danger',
+    悲伤: 'info',
+    焦虑: 'warning',
+    恐惧: 'danger',
+    沮丧: 'info',
+    压力: 'warning'
+  }
+  return emotionTagMap[emotion] || 'info'
+}
+const getEmotionScoreColor = (score) => {
+  if (score >= 80) return '#f56c6c'
+  if (score >= 60) return '#e6a23c'
+  if (score >= 40) return '#909399'
+  return '#67c23a'
+}
+
+const getRiskLevelTagType = (riskLevel) => {
+  const riskTagMap = {
+    0: 'success',
+    1: 'info',
+    2: 'warning',
+    3: 'danger'
+  }
+  return riskTagMap[riskLevel] || 'info'
+}
+
+const getRiskLevelText = (riskLevel) => {
+  const riskTextMap = {
+    0: '正常',
+    1: '关注',
+    2: '预警',
+    3: '危机'
+  }
+  return riskTextMap[riskLevel] || '未知风险等级'
+}
+</script>
+
 <style scoped lang="scss">
 .detail-content {
   .detail-section {

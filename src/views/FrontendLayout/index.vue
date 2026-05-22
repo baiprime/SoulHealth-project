@@ -1,30 +1,3 @@
-<script setup>
-import { logout } from '@/api/admin'
-import { useRouter } from 'vue-router'
-import { ElMessageBox } from 'element-plus'
-import { useAdminStore } from '@/stores/admin'
-const adminStore = useAdminStore()
-
-const router = useRouter()
-const brandLogo = new URL('@/assets/images/机器人.png', import.meta.url).href
-const isLogin = adminStore.token !== null
-
-async function handleLogout() {
-  ElMessageBox.confirm('确定退出登录吗？', '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning'
-  })
-    .then(async () => {
-      await logout()
-      /* localStorage.removeItem('token')
-      localStorage.removeItem('userInfo') */
-      adminStore.removeAll()
-      router.push('/auth/login')
-    })
-    .catch(() => {})
-}
-</script>
 <template>
   <div class="frontend-layout">
     <div class="navbar-container">
@@ -64,11 +37,41 @@ async function handleLogout() {
     </div>
   </div>
 </template>
+<script setup>
+import { logout } from '@/api/admin'
+import { useRouter } from 'vue-router'
+import { ElMessageBox } from 'element-plus'
+import { useAdminStore } from '@/stores/admin'
+const adminStore = useAdminStore()
+
+const router = useRouter()
+const brandLogo = new URL('@/assets/images/机器人.png', import.meta.url).href
+const isLogin = adminStore.token !== null
+
+async function handleLogout() {
+  ElMessageBox.confirm('确定退出登录吗？', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning'
+  })
+    .then(async () => {
+      await logout()
+      /* localStorage.removeItem('token')
+      localStorage.removeItem('userInfo') */
+      adminStore.removeAll()
+      router.push('/auth/login')
+    })
+    .catch(() => {})
+}
+</script>
 <style scoped lang="scss">
 .frontend-layout {
   background-color: #fff;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
   .navbar-container {
-    max-width: 1200px;
+    min-width: 1200px;
     height: 100%;
     margin: 0 auto;
     padding: 10px;

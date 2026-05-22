@@ -1,7 +1,3 @@
-<script setup>
-import SidebarItem from './components/SidebarItem.vue'
-import NavbarItem from './components/NavbarItem.vue'
-</script>
 <template>
   <div class="backend-layout">
     <el-container class="main-container">
@@ -17,6 +13,10 @@ import NavbarItem from './components/NavbarItem.vue'
     </el-container>
   </div>
 </template>
+<script setup>
+import SidebarItem from './components/SidebarItem.vue'
+import NavbarItem from './components/NavbarItem.vue'
+</script>
 <style scoped lang="scss">
 .backend-layout {
   height: 100%;

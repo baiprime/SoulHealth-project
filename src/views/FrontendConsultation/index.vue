@@ -1,259 +1,3 @@
-<script setup>
-import { ref, onMounted } from 'vue'
-import {
-  startSession,
-  getSessionList,
-  deleteSession,
-  getCurrentMessageList,
-  getCurrentEmotion
-} from '@/api/frontend'
-import { ElMessage } from 'element-plus'
-import MarkdownRenderer from './components/MarkdownRenderer.vue'
-import { fetchEventSource } from '@microsoft/fetch-event-source'
-import { useAdminStore } from '@/stores/admin'
-
-const adminStore = useAdminStore()
-
-const imageRobot = new URL('@/assets/images/robot-fill.png', import.meta.url)
-  .href
-const imageLike = new URL('@/assets/images/like.png', import.meta.url).href
-const imageUser = new URL('@/assets/images/users.png', import.meta.url).href
-//当前会话
-const currentSession = ref({
-  sessionId: `temp_${Date.now()}`,
-  status: 'TEMP',
-  sessionTitle: '新对话'
-})
-//创建正在对话消息列表
-const messages = ref([])
-//输入的消息
-const inputMessage = ref('')
-//是否正在输入
-const isAiTyping = ref(false)
-
-// 创建会话
-const createSession = async (message) => {
-  message = message || '你好'
-  const params = {
-    initialMessage: message,
-    sessionTitle: currentSession.value.sessionTitle
-  }
-  // 发起会话，获取会话信息
-  const res = await startSession(params)
-  console.log(res)
-  const sessionData = {
-    sessionId: res.sessionId,
-    status: res.status,
-    sessionTitle: params.sessionTitle
-  }
-  //没有或者当前会话是临时会话，更新数据
-  if (currentSession.value.status === 'TEMP') {
-    currentSession.value = { ...currentSession.value, ...sessionData }
-  } else {
-    //继续对话,开始流式对话
-    getAiResponse(currentSession.value.sessionId, message)
-    return
-  }
-  //获取会话列表
-  getSessionDataList()
-
-  //开始流式对话
-  getAiResponse(currentSession.value.sessionId, message)
-}
-
-const getAiResponse = async (sessionId, userMessage) => {
-  // console.log(sessionId, message)
-  if (isAiTyping.value) {
-    ElMessage.warning('AI助手正在回复中，请稍后再发送')
-    return
-  }
-  isAiTyping.value = true
-
-  const aiMessage = {
-    // 初始化一个默认id
-    id: `ai_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
-    senderType: 2,
-    content: '',
-    createAt: new Date().toLocaleString()
-  }
-  messages.value.push(aiMessage)
-
-  //结束流式对话，释放资源
-  const abortController = new AbortController()
-  //调用流式接口
-  await fetchEventSource(`/api/psychological-chat/stream`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Token: adminStore.token,
-      Accept: 'text/event-stream'
-    },
-    body: JSON.stringify({
-      sessionId,
-      userMessage
-    }),
-    signal: abortController.signal,
-    // 不是流式数据，终止
-    onopen: (response) => {
-      // console.log(response)
-      if (response.headers.get('Content-Type') !== 'text/event-stream') {
-        ElMessage.error('服务器返回非流式数据，AI助手回复失败')
-        abortController.abort()
-        return
-      }
-    },
-    // 连接正常，是流式数据，继续
-    onmessage: (event) => {
-      // console.log(event)
-      const res = event.data.trim()
-
-      if (!res) return
-      const eventName = event.event
-
-      //当前会话的AI消息
-      const aiMessage = messages.value[messages.value.length - 1]
-      if (eventName === 'done') {
-        isAiTyping.value = false
-        abortController.abort()
-        //获取情绪分析
-        getEmotionAnalysis(sessionId)
-        return
-      }
-      const payload = JSON.parse(res)
-      if (payload.code === '200' && payload.data?.content) {
-        aiMessage.content += payload.data.content
-      } else if (payload.code !== '200') {
-        //错误回复
-        aiMessage.content += payload.message || 'AI助手回复失败'
-        ElMessage.error(payload.message || 'AI助手回复失败')
-        isAiTyping.value = false
-        abortController.abort()
-        return
-      }
-    },
-    // 连接失败
-    onerror: (error) => {
-      ElMessage.error(error || 'AI助手回复失败')
-      isAiTyping.value = false
-      abortController.abort()
-      throw new Error(error)
-    },
-    onClose: () => {
-      //情绪分析
-      getEmotionAnalysis(sessionId)
-    }
-  })
-}
-onMounted(() => {
-  // createSession()
-  getSessionDataList()
-})
-const createNewSession = () => {
-  createSession()
-}
-
-//发送消息
-const sendMessage = () => {
-  //添加用户消息
-  messages.value.push({
-    id: `user_${Date.now()}`,
-    senderType: 1,
-    content: inputMessage.value.trim() || '',
-    createAt: new Date().toLocaleString()
-  })
-  if (!inputMessage.value.trim()) return
-  if (isAiTyping.value) {
-    ElMessage.warning('请稍后再发送')
-    return
-  }
-  // 用户消息message  备忘录：messages是大消息数组，包括ai和用户，message是用户发送的消息文本
-  const message = inputMessage.value.trim()
-  inputMessage.value = ''
-
-  if (currentSession.value.sessionTitle === '新对话') {
-    currentSession.value.sessionTitle = `AI助手-${new Date().toLocaleString()}`
-    createSession(message)
-    return
-  } else {
-    createSession(message)
-  }
-}
-//创建会话列表
-const sessionList = ref([])
-const pagination = ref({
-  pageNum: 1,
-  pageSize: 10
-})
-//获取会话列表
-const getSessionDataList = async () => {
-  const res = await getSessionList(pagination.value)
-  console.log(res)
-  sessionList.value = res.records || []
-}
-//点击会话
-const handleSessionClick = async (item) => {
-  console.log(item)
-  //获取正在会话的消息列表
-  const res = await getCurrentMessageList(item.id)
-  console.log(res)
-  messages.value = res || []
-  //获取情绪分析
-  getEmotionAnalysis(item.id)
-}
-//删除会话
-const deleteSessionData = async (id) => {
-  await deleteSession(id)
-  getSessionDataList()
-  ElMessage.success('删除成功')
-}
-
-//格式化用户消息
-const formatMessage = (message) => {
-  return message.replace(/\n/g, '<br>')
-}
-
-//情绪花园部分
-const currentEmotion = ref({
-  primaryEmotion: '',
-  emotionScore: '',
-  isNegative: false,
-  riskLevel: 0,
-  suggestion: '坚持当前状态',
-  improvementSuggestions: []
-})
-
-//圆点是否激活
-const getDotClass = (emotionScore) => {
-  if (emotionScore > 50) return 3
-  if (emotionScore < 50) return 1
-  return 2
-}
-//获取风险文本
-const getRiskText = (level) => {
-  switch (level) {
-    case 0:
-      return '正常'
-    case 1:
-      return '关注'
-    case 2:
-      return '预警'
-    case 3:
-      return '危险'
-    default:
-      return '正常'
-  }
-}
-
-const getEmotionAnalysis = async (sessionId) => {
-  const id = sessionId.toString().startsWith('session_')
-    ? sessionId
-    : `session_${sessionId}`
-  const res = await getCurrentEmotion(id)
-  console.log(res)
-  currentEmotion.value = res || {}
-  console.log(currentEmotion.value)
-}
-</script>
 <template>
   <div class="consultation-container">
     <div class="sidebar">
@@ -505,6 +249,263 @@ const getEmotionAnalysis = async (sessionId) => {
     </div>
   </div>
 </template>
+<script setup>
+import { ref, onMounted } from 'vue'
+import {
+  startSession,
+  getSessionList,
+  deleteSession,
+  getCurrentMessageList,
+  getCurrentEmotion
+} from '@/api/frontend'
+import { ElMessage } from 'element-plus'
+import MarkdownRenderer from './components/MarkdownRenderer.vue'
+import { fetchEventSource } from '@microsoft/fetch-event-source'
+import { useAdminStore } from '@/stores/admin'
+
+const adminStore = useAdminStore()
+
+const imageRobot = new URL('@/assets/images/robot-fill.png', import.meta.url)
+  .href
+const imageLike = new URL('@/assets/images/like.png', import.meta.url).href
+const imageUser = new URL('@/assets/images/users.png', import.meta.url).href
+//当前会话
+const currentSession = ref({
+  sessionId: `temp_${Date.now()}`,
+  status: 'TEMP',
+  sessionTitle: '新对话'
+})
+//创建正在对话消息列表
+const messages = ref([])
+//输入的消息
+const inputMessage = ref('')
+//是否正在输入
+const isAiTyping = ref(false)
+
+// 创建会话
+const createSession = async (message) => {
+  message = message || '你好'
+  const params = {
+    initialMessage: message,
+    sessionTitle: currentSession.value.sessionTitle
+  }
+  // 发起会话，获取会话信息
+  const res = await startSession(params)
+  console.log(res)
+  const sessionData = {
+    sessionId: res.sessionId,
+    status: res.status,
+    sessionTitle: params.sessionTitle
+  }
+  //没有或者当前会话是临时会话，更新数据
+  if (currentSession.value.status === 'TEMP') {
+    currentSession.value = { ...currentSession.value, ...sessionData }
+  } else {
+    //继续对话,开始流式对话
+    getAiResponse(currentSession.value.sessionId, message)
+    return
+  }
+  //获取会话列表
+  getSessionDataList()
+
+  //开始流式对话
+  getAiResponse(currentSession.value.sessionId, message)
+}
+
+// ai回复
+const getAiResponse = async (sessionId, userMessage) => {
+  // console.log(sessionId, message)
+  if (isAiTyping.value) {
+    ElMessage.warning('AI助手正在回复中，请稍后再发送')
+    return
+  }
+  isAiTyping.value = true
+
+  const aiMessage = {
+    // 初始化一个默认id
+    id: `ai_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
+    senderType: 2,
+    content: '',
+    createAt: new Date().toLocaleString()
+  }
+  messages.value.push(aiMessage)
+
+  //结束流式对话，释放资源
+  const abortController = new AbortController()
+  //调用流式接口
+  await fetchEventSource(`/api/psychological-chat/stream`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Token: adminStore.token,
+      Accept: 'text/event-stream'
+    },
+    body: JSON.stringify({
+      sessionId,
+      userMessage
+    }),
+    signal: abortController.signal,
+    // 不是流式数据，终止
+    onopen: (response) => {
+      // console.log(response)
+      if (response.headers.get('Content-Type') !== 'text/event-stream') {
+        ElMessage.error('服务器返回非流式数据，AI助手回复失败')
+        abortController.abort()
+        return
+      }
+    },
+    // 连接正常，是流式数据，继续
+    onmessage: (event) => {
+      // console.log(event)
+      const res = event.data.trim()
+
+      if (!res) return
+      const eventName = event.event
+
+      //当前会话的AI消息
+      const aiMessage = messages.value[messages.value.length - 1]
+      if (eventName === 'done') {
+        isAiTyping.value = false
+        abortController.abort()
+        //获取情绪分析
+        getEmotionAnalysis(sessionId)
+        return
+      }
+      const payload = JSON.parse(res)
+      if (payload.code === '200' && payload.data?.content) {
+        aiMessage.content += payload.data.content
+      } else if (payload.code !== '200') {
+        //错误回复
+        aiMessage.content += payload.message || 'AI助手回复失败'
+        ElMessage.error(payload.message || 'AI助手回复失败')
+        isAiTyping.value = false
+        abortController.abort()
+        return
+      }
+    },
+    // 连接失败
+    onerror: (error) => {
+      ElMessage.error(error || 'AI助手回复失败')
+      isAiTyping.value = false
+      abortController.abort()
+      throw new Error(error)
+    },
+    onClose: () => {
+      //情绪分析
+      getEmotionAnalysis(sessionId)
+    }
+  })
+}
+onMounted(() => {
+  // createSession()
+  getSessionDataList()
+})
+const createNewSession = () => {
+  createSession()
+}
+
+//发送消息
+const sendMessage = () => {
+  //添加用户消息
+  messages.value.push({
+    id: `user_${Date.now()}`,
+    senderType: 1,
+    content: inputMessage.value.trim() || '',
+    createAt: new Date().toLocaleString()
+  })
+  if (!inputMessage.value.trim()) return
+  if (isAiTyping.value) {
+    ElMessage.warning('请稍后再发送')
+    return
+  }
+  // 用户消息message  备忘录：messages是大消息数组，包括ai和用户，message是用户发送的消息文本
+  const message = inputMessage.value.trim()
+  inputMessage.value = ''
+
+  if (currentSession.value.sessionTitle === '新对话') {
+    currentSession.value.sessionTitle = `AI助手-${new Date().toLocaleString()}`
+    createSession(message)
+    return
+  } else {
+    createSession(message)
+  }
+}
+//创建会话列表
+const sessionList = ref([])
+const pagination = ref({
+  pageNum: 1,
+  pageSize: 10
+})
+//获取会话列表
+const getSessionDataList = async () => {
+  const res = await getSessionList(pagination.value)
+  console.log(res)
+  sessionList.value = res.records || []
+}
+//点击会话
+const handleSessionClick = async (item) => {
+  console.log(item)
+  //获取正在会话的消息列表
+  const res = await getCurrentMessageList(item.id)
+  console.log(res)
+  messages.value = res || []
+  //获取情绪分析
+  getEmotionAnalysis(item.id)
+}
+//删除会话
+const deleteSessionData = async (id) => {
+  await deleteSession(id)
+  getSessionDataList()
+  ElMessage.success('删除成功')
+}
+
+//格式化用户消息
+const formatMessage = (message) => {
+  return message.replace(/\n/g, '<br>')
+}
+
+//情绪花园部分
+const currentEmotion = ref({
+  primaryEmotion: '',
+  emotionScore: '',
+  isNegative: false,
+  riskLevel: 0,
+  suggestion: '坚持当前状态',
+  improvementSuggestions: []
+})
+
+//圆点是否激活
+const getDotClass = (emotionScore) => {
+  if (emotionScore > 50) return 3
+  if (emotionScore < 50) return 1
+  return 2
+}
+//获取风险文本
+const getRiskText = (level) => {
+  switch (level) {
+    case 0:
+      return '正常'
+    case 1:
+      return '关注'
+    case 2:
+      return '预警'
+    case 3:
+      return '危险'
+    default:
+      return '正常'
+  }
+}
+
+const getEmotionAnalysis = async (sessionId) => {
+  const id = sessionId.toString().startsWith('session_')
+    ? sessionId
+    : `session_${sessionId}`
+  const res = await getCurrentEmotion(id)
+  console.log(res)
+  currentEmotion.value = res || {}
+  console.log(currentEmotion.value)
+}
+</script>
 <style scoped lang="scss">
 .consultation-container {
   margin: 0 auto;
